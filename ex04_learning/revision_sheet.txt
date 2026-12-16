@@ -1,0 +1,27 @@
+FRACTIONS REVISION SHEET
+Topic: Understanding, Comparing, Finding a Fraction of a Number, and Adding Fractions
+
+1. What Is a Fraction?
+- A fraction shows parts of a whole divided into EQUAL pieces.
+- Top number (numerator): how many pieces we have or eat.
+- Bottom number (denominator): total number of equal pieces in the whole.
+- Example: A pizza cut into 8 equal slices, and you eat 3 -> 3/8.
+
+2. Equivalent Fractions (Same Amount, Different Pieces)
+- Different fractions can show the exact same amount of a whole.
+- Example: Colouring 2 out of 4 equal squares (2/4) is the same as half (1/2) of the rectangle.
+
+3. Comparing Fractions
+- Fewer equal pieces means each single piece is bigger (1/3 is bigger than 1/5).
+- To compare fractions with different bottom numbers, split them into the same number of equal pieces (a common denominator, like 15 squares):
+  * 2/3 of 15 = 10 squares (15 / 3 = 5 per piece; 2 * 5 = 10)
+  * 3/5 of 15 = 9 squares (15 / 5 = 3 per piece; 3 * 3 = 9)
+- Since 10 is bigger than 9, 2/3 is bigger than 3/5.
+
+4. Finding a Fraction of a Group/Number
+- Divide the total by the bottom number, then multiply by the top number (if the top number is more than 1).
+- Example: 1/4 of 12 marbles -> 12 / 4 = 3 marbles.
+
+5. Adding Fractions with Different Bottom Numbers
+- First make the bottom numbers the same (equivalent fractions), then add the top numbers.
+- Example: 1/2 + 1/4 -> 1/2 = 2/4, so 2/4 + 1/4 = 3/4.

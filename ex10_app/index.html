@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move to Magrathea</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1f2a44;
+    --muted: #6b7690;
+    --accent: #5b8def;
+    --accent-dark: #3f73d8;
+    --accent-soft: #e6eefe;
+    --ok: #4cc38a;
+    --danger: #e5646e;
+    --border: #dfe6f1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(160deg, #eef4ff 0%, #f8f3ff 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+  h1 {
+    text-align: center;
+    font-size: clamp(1.8rem, 7vw, 2.6rem);
+    margin: 8px 0 4px;
+    letter-spacing: -0.5px;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 1rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 20px rgba(60, 90, 150, 0.08);
+  }
+  h2 {
+    margin: 0 0 16px;
+    font-size: 1.2rem;
+  }
+
+  /* Countdown */
+  .countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .unit {
+    background: var(--accent-soft);
+    border-radius: 14px;
+    padding: 14px 4px;
+    text-align: center;
+    min-width: 0;
+  }
+  .unit .num {
+    display: block;
+    font-size: clamp(1.5rem, 8vw, 2.6rem);
+    font-weight: 700;
+    color: var(--accent-dark);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .unit .label {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .moving-day {
+    text-align: center;
+    font-size: clamp(1.6rem, 7vw, 2.4rem);
+    font-weight: 700;
+    color: var(--ok);
+    padding: 12px 0;
+  }
+  .target {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 14px 0 0;
+  }
+  [hidden] { display: none !important; }
+
+  /* Progress */
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .progress-head h2 { margin: 0; }
+  #percent { font-size: 1.4rem; font-weight: 700; color: var(--accent-dark); }
+  .bar {
+    width: 100%;
+    height: 22px;
+    background: var(--accent-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--ok));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .count { color: var(--muted); font-size: 0.9rem; margin: 10px 0 0; }
+
+  /* Add task */
+  .add {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .add input[type="text"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: #fbfcff;
+    color: var(--text);
+  }
+  .add input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 14px;
+  }
+  .btn-add {
+    flex: 0 0 auto;
+    padding: 14px 24px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    min-height: 52px;
+  }
+  .btn-add:hover { background: var(--accent-dark); }
+  .btn-add:focus-visible, .btn-del:focus-visible, .check:focus-visible {
+    outline: 3px solid #9bb9f5;
+    outline-offset: 2px;
+  }
+
+  /* List */
+  ul { list-style: none; margin: 0; padding: 0; }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    background: #fbfcff;
+  }
+  .check {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    accent-color: var(--ok);
+    cursor: pointer;
+  }
+  .text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  li.done .text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .btn-del {
+    flex: 0 0 auto;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0 14px;
+    background: #fdeaec;
+    color: var(--danger);
+    font-weight: 700;
+  }
+  .btn-del:hover { background: #fbd5d9; }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 12px 0 4px;
+    margin: 0;
+  }
+
+  @media (max-width: 480px) {
+    body { font-size: 17px; }
+    .wrap { padding: 16px 12px 40px; }
+    .card { padding: 16px; border-radius: 16px; }
+    .countdown { gap: 6px; }
+    .unit { padding: 12px 2px; }
+    .unit .label { font-size: 0.65rem; letter-spacing: 0.5px; }
+    .add { flex-direction: column; }
+    .btn-add { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Move to Magrathea</h1>
+  <p class="subtitle">Everything you need to get ready for moving day.</p>
+
+  <section class="card" aria-labelledby="cd-title">
+    <h2 id="cd-title">Countdown to the move</h2>
+    <div id="countdown" class="countdown" aria-live="off">
+      <div class="unit"><span class="num" id="d">0</span><span class="label">Days</span></div>
+      <div class="unit"><span class="num" id="h">00</span><span class="label">Hours</span></div>
+      <div class="unit"><span class="num" id="m">00</span><span class="label">Minutes</span></div>
+      <div class="unit"><span class="num" id="s">00</span><span class="label">Seconds</span></div>
+    </div>
+    <div id="done" class="moving-day" hidden>It's moving day!</div>
+    <p class="target">Moving day: 19 January 2027, 08:00</p>
+  </section>
+
+  <section class="card" aria-labelledby="pr-title">
+    <div class="progress-head">
+      <h2 id="pr-title">Progress</h2>
+      <span id="percent">0%</span>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar">
+      <div class="bar-fill" id="fill"></div>
+    </div>
+    <p class="count" id="count">No tasks yet</p>
+  </section>
+
+  <section class="card" aria-labelledby="tk-title">
+    <h2 id="tk-title">Tasks</h2>
+    <div class="add">
+      <input type="text" id="newTask" placeholder="Add a task (e.g. Pack the kitchen)" maxlength="200" autocomplete="off" aria-label="New task">
+      <button type="button" class="btn-add" id="addBtn">Add task</button>
+    </div>
+    <ul id="list"></ul>
+    <p class="empty" id="empty">Nothing to do yet. Add your first task above.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Countdown ----------
+  // 19 January 2027 at 08:00, local time (month index 0 = January)
+  var TARGET = new Date(2027, 0, 19, 8, 0, 0, 0).getTime();
+
+  var elD = document.getElementById("d");
+  var elH = document.getElementById("h");
+  var elM = document.getElementById("m");
+  var elS = document.getElementById("s");
+  var elCountdown = document.getElementById("countdown");
+  var elDone = document.getElementById("done");
+
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+  function tick() {
+    var diff = TARGET - Date.now();
+    if (diff <= 0) {
+      elCountdown.hidden = true;
+      elDone.hidden = false;
+      return false;
+    }
+    elCountdown.hidden = false;
+    elDone.hidden = true;
+    var total = Math.floor(diff / 1000);
+    var days = Math.floor(total / 86400);
+    var hours = Math.floor((total % 86400) / 3600);
+    var mins = Math.floor((total % 3600) / 60);
+    var secs = total % 60;
+    elD.textContent = days;
+    elH.textContent = pad(hours);
+    elM.textContent = pad(mins);
+    elS.textContent = pad(secs);
+    return true;
+  }
+
+  tick();
+  var timer = setInterval(function () {
+    if (!tick()) { clearInterval(timer); }
+  }, 1000);
+
+  // ---------- Tasks ----------
+  var STORAGE_KEY = "magrathea-tasks-v1";
+  var tasks = [];
+
+  var input = document.getElementById("newTask");
+  var addBtn = document.getElementById("addBtn");
+  var list = document.getElementById("list");
+  var empty = document.getElementById("empty");
+  var percentEl = document.getElementById("percent");
+  var fill = document.getElementById("fill");
+  var bar = document.getElementById("bar");
+  var countEl = document.getElementById("count");
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        tasks = parsed.filter(function (t) {
+          return t && typeof t.text === "string";
+        }).map(function (t, i) {
+          return { id: typeof t.id === "number" ? t.id : Date.now() + i, text: t.text, done: !!t.done };
+        });
+      }
+    } catch (e) {
+      tasks = [];
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    } catch (e) {
+      /* storage unavailable: the app keeps working in memory */
+    }
+  }
+
+  function updateProgress() {
+    var total = tasks.length;
+    var done = tasks.filter(function (t) { return t.done; }).length;
+    var pct = total === 0 ? 0 : Math.round((done / total) * 100);
+    percentEl.textContent = pct + "%";
+    fill.style.width = pct + "%";
+    bar.setAttribute("aria-valuenow", String(pct));
+    countEl.textContent = total === 0
+      ? "No tasks yet"
+      : done + " of " + total + " task" + (total === 1 ? "" : "s") + " done";
+  }
+
+  function render() {
+    list.innerHTML = "";
+    tasks.forEach(function (t) {
+      var li = document.createElement("li");
+      if (t.done) li.className = "done";
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "check";
+      cb.checked = t.done;
+      cb.setAttribute("aria-label", "Mark done: " + t.text);
+      cb.addEventListener("change", function () {
+        t.done = cb.checked;
+        save();
+        render();
+      });
+
+      var span = document.createElement("span");
+      span.className = "text";
+      span.textContent = t.text;
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn-del";
+      del.textContent = "Delete";
+      del.setAttribute("aria-label", "Delete: " + t.text);
+      del.addEventListener("click", function () {
+        tasks = tasks.filter(function (x) { return x.id !== t.id; });
+        save();
+        render();
+      });
+
+      li.appendChild(cb);
+      li.appendChild(span);
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+    empty.hidden = tasks.length > 0;
+    updateProgress();
+  }
+
+  function addTask() {
+    var text = input.value.trim();
+    if (!text) { input.focus(); return; }
+    tasks.push({ id: Date.now() + Math.floor(Math.random() * 1000), text: text, done: false });
+    input.value = "";
+    save();
+    render();
+    input.focus();
+  }
+
+  addBtn.addEventListener("click", addTask);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addTask();
+    }
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
